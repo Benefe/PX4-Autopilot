@@ -1040,7 +1040,7 @@ void MavlinkFTP::send()
 
 	} else if (_session_info.fd != -1) {
 		// close session without activity
-		if (hrt_elapsed_time(&_last_work_buffer_access) > 10_s) {
+		if (hrt_elapsed_time(&_last_work_buffer_access) > 30_s) {
 			::close(_session_info.fd);
 			_session_info.fd = -1;
 			_session_info.stream_download = false;
@@ -1079,6 +1079,7 @@ void MavlinkFTP::send()
 		payload->opcode = kRspAck;
 		payload->req_opcode = kCmdBurstReadFile;
 		payload->offset = _session_info.stream_offset;
+		payload->burst_complete = false;
 		_session_info.stream_seq_number++;
 
 		PX4_DEBUG("stream send: offset %" PRIu32, _session_info.stream_offset);
@@ -1137,7 +1138,6 @@ void MavlinkFTP::send()
 
 			} else {
 				more_data = true;
-				payload->burst_complete = false;
 				max_bytes_to_send -= get_size();
 			}
 		}
